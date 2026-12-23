@@ -1,0 +1,1015 @@
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My ToDo App</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Arial", "Hiragino Kaku Gothic ProN", sans-serif;
+    color: #514064;
+    background: linear-gradient(
+        to bottom,
+        #d8c5f0 0%,
+        #d8c5f0 70%,
+        #a78acb 80%,
+        #514064 92%,
+        #000000 100%
+    );
+    background-attachment: fixed;
+    padding: 30px 15px;
+}
+
+.container {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+h1 {
+    text-align: center;
+    color: #514064;
+    font-size: 34px;
+    margin-bottom: 30px;
+    letter-spacing: 2px;
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 21px;
+    color: #604b7a;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 22px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 25px rgba(65, 43, 92, 0.13);
+}
+
+/* BGMエリア */
+.bgm-card {
+    border: 2px solid #e8dcf6;
+}
+
+.bgm-description {
+    color: #88769d;
+    font-size: 13px;
+    margin-top: -8px;
+    margin-bottom: 18px;
+}
+
+.bgm-select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d7c5e9;
+    border-radius: 12px;
+    background: #faf7ff;
+    color: #514064;
+    font-size: 15px;
+    outline: none;
+    margin-bottom: 15px;
+}
+
+.bgm-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.bgm-controls button {
+    flex: 1;
+    min-width: 100px;
+    padding: 11px 15px;
+    border: none;
+    border-radius: 12px;
+    background: #b69bd5;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.bgm-controls button:hover {
+    background: #9675bd;
+    transform: translateY(-2px);
+}
+
+.volume-area {
+    margin-top: 18px;
+}
+
+.volume-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #a78acb;
+    cursor: pointer;
+}
+
+.bgm-status {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 13px;
+    color: #88769d;
+}
+
+/* カレンダーエリア */
+.calendar-card {
+    border: 2px solid #eee5f7;
+}
+
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.calendar-header h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.month-button {
+    border: none;
+    background: #eee5f7;
+    color: #604b7a;
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.month-button:hover {
+    background: #d9c7ec;
+}
+
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+}
+
+.weekday {
+    text-align: center;
+    font-weight: bold;
+    padding: 8px 0;
+    color: #88769d;
+    font-size: 13px;
+}
+
+.day {
+    min-height: 48px;
+    border: none;
+    border-radius: 12px;
+    background: #faf8fd;
+    color: #514064;
+    font-size: 14px;
+    cursor: pointer;
+    position: relative;
+    transition: 0.2s;
+}
+
+.day:hover {
+    background: #eee5f7;
+}
+
+.day.today {
+    border: 2px solid #b69bd5;
+    font-weight: bold;
+}
+
+.day.selected {
+    background: #a78acb;
+    color: white;
+}
+
+.day.has-todo::after {
+    content: "";
+    width: 5px;
+    height: 5px;
+    background: #d18ab3;
+    border-radius: 50%;
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.day.selected.has-todo::after {
+    background: white;
+}
+
+.empty-day {
+    min-height: 48px;
+}
+
+.calendar-note {
+    margin-top: 15px;
+    text-align: center;
+    color: #9988aa;
+    font-size: 12px;
+}
+
+/* ToDoエリア */
+.todo-card {
+    border: 2px solid #eee5f7;
+}
+
+.todo-input-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.todo-input-area input[type="text"] {
+    flex: 1;
+    min-width: 180px;
+    padding: 12px;
+    border: 1px solid #d7c5e9;
+    border-radius: 12px;
+    outline: none;
+    color: #514064;
+    font-size: 14px;
+}
+
+.todo-input-area input[type="date"] {
+    padding: 10px;
+    border: 1px solid #d7c5e9;
+    border-radius: 12px;
+    color: #514064;
+}
+
+.add-button {
+    border: none;
+    background: #a78acb;
+    color: white;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.add-button:hover {
+    background: #8969b0;
+}
+
+.filter-area {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.filter-date {
+    font-size: 14px;
+    color: #806b98;
+}
+
+.show-all-button {
+    border: none;
+    background: #eee5f7;
+    color: #604b7a;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.show-all-button:hover {
+    background: #d9c7ec;
+}
+
+.todo-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.todo-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #faf8fd;
+    padding: 13px;
+    border-radius: 12px;
+    margin-bottom: 9px;
+}
+
+.todo-item input[type="checkbox"] {
+    accent-color: #a78acb;
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+}
+
+.todo-text {
+    flex: 1;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+.todo-text.completed {
+    text-decoration: line-through;
+    color: #aaa;
+}
+
+.due-date {
+    color: #9988aa;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.delete-button {
+    border: none;
+    background: #f0dce9;
+    color: #a45f86;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.delete-button:hover {
+    background: #e8c5d9;
+}
+
+.empty-message {
+    text-align: center;
+    color: #aa9bb9;
+    padding: 25px 0;
+    font-size: 14px;
+}
+
+.todo-count {
+    text-align: right;
+    color: #9988aa;
+    font-size: 12px;
+    margin-top: 15px;
+}
+
+@media (max-width: 500px) {
+    body {
+        padding: 20px 10px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+    .day {
+        min-height: 40px;
+    }
+
+    .todo-input-area {
+        flex-direction: column;
+    }
+
+    .todo-input-area input,
+    .todo-input-area button {
+        width: 100%;
+    }
+
+    .todo-item {
+        flex-wrap: wrap;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My ToDo List</h1>
+
+    <!-- BGM専用カード -->
+    <section class="card bgm-card">
+        <h2>♫ BGM</h2>
+        <p class="bgm-description">
+            お気に入りの音楽を流しながらToDoを進めよう
+        </p>
+
+        <select id="bgmSelect" class="bgm-select">
+            <option value="piano">🎹 やすらぎピアノ</option>
+            <option value="bell">✨ きらきらベル</option>
+            <option value="ambient">☁️ 集中アンビエント</option>
+            <option value="morning">🌷 朝のカフェ</option>
+            <option value="dream">🌙 おやすみメロディ</option>
+            <option value="sparkle">💜 ふんわりキラキラ</option>
+            <option value="relax">🫧 リラックスタイム</option>
+        </select>
+
+        <div class="bgm-controls">
+            <button id="bgmPlayButton" type="button">▶ 再生</button>
+            <button id="bgmStopButton" type="button">■ 停止</button>
+        </div>
+
+        <div class="volume-area">
+            <div class="volume-label">
+                <span>音量</span>
+                <span id="volumeValue">30%</span>
+            </div>
+            <input
+                type="range"
+                id="bgmVolume"
+                min="0"
+                max="100"
+                value="30"
+            >
+        </div>
+
+        <p class="bgm-status" id="bgmStatus">
+            BGMを選んで再生してください
+        </p>
+    </section>
+
+    <!-- カレンダー専用カード -->
+    <section class="card calendar-card">
+        <div class="calendar-header">
+            <button class="month-button" id="prevMonth" type="button">‹</button>
+            <h2 id="calendarTitle"></h2>
+            <button class="month-button" id="nextMonth" type="button">›</button>
+        </div>
+
+        <div class="calendar" id="calendar">
+        </div>
+
+        <p class="calendar-note">
+            日付を押すと、その日のToDoだけを表示します
+        </p>
+    </section>
+
+    <!-- ToDo専用カード -->
+    <section class="card todo-card">
+        <h2>ToDo List</h2>
+
+        <div class="todo-input-area">
+            <input
+                type="text"
+                id="todoInput"
+                placeholder="やることを入力してください"
+            >
+
+            <input
+                type="date"
+                id="todoDate"
+                aria-label="期限"
+            >
+
+            <button class="add-button" id="addButton" type="button">
+                ＋ 追加
+            </button>
+        </div>
+
+        <div class="filter-area">
+            <span class="filter-date" id="filterDate">
+                すべてのToDo
+            </span>
+
+            <button
+                class="show-all-button"
+                id="showAllButton"
+                type="button"
+            >
+                すべてのToDoを表示
+            </button>
+        </div>
+
+        <ul class="todo-list" id="todoList"></ul>
+
+        <p class="todo-count" id="todoCount"></p>
+    </section>
+
+</div>
+
+<script>
+/* =========================
+   ToDo機能
+========================= */
+
+let todos = JSON.parse(localStorage.getItem("myTodos")) || [];
+
+let selectedDate = null;
+
+function saveTodos() {
+    localStorage.setItem("myTodos", JSON.stringify(todos));
+}
+
+function renderTodos() {
+    const todoList = document.getElementById("todoList");
+    const todoCount = document.getElementById("todoCount");
+    const filterDate = document.getElementById("filterDate");
+
+    todoList.innerHTML = "";
+
+    let displayedTodos = todos;
+
+    if (selectedDate) {
+        displayedTodos = todos.filter(todo => todo.dueDate === selectedDate);
+        filterDate.textContent = selectedDate + " のToDo";
+    } else {
+        filterDate.textContent = "すべてのToDo";
+    }
+
+    if (displayedTodos.length === 0) {
+        todoList.innerHTML =
+            '<li class="empty-message">ToDoはまだありません</li>';
+    }
+
+    displayedTodos.forEach(todo => {
+        const index = todos.indexOf(todo);
+
+        const li = document.createElement("li");
+        li.className = "todo-item";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = todo.completed;
+
+        checkbox.addEventListener("change", () => {
+            todos[index].completed = checkbox.checked;
+            saveTodos();
+            renderTodos();
+            renderCalendar();
+        });
+
+        const span = document.createElement("span");
+        span.className = "todo-text";
+
+        if (todo.completed) {
+            span.classList.add("completed");
+        }
+
+        span.textContent = todo.text;
+
+        const dateSpan = document.createElement("span");
+        dateSpan.className = "due-date";
+        dateSpan.textContent = todo.dueDate || "期限なし";
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "削除";
+
+        deleteButton.addEventListener("click", () => {
+            todos.splice(index, 1);
+            saveTodos();
+            renderTodos();
+            renderCalendar();
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(dateSpan);
+        li.appendChild(deleteButton);
+
+        todoList.appendChild(li);
+    });
+
+    const completedCount = displayedTodos.filter(
+        todo => todo.completed
+    ).length;
+
+    todoCount.textContent =
+        "完了 " + completedCount + " / " +
+        displayedTodos.length + " 件";
+}
+
+function addTodo() {
+    const input = document.getElementById("todoInput");
+    const dateInput = document.getElementById("todoDate");
+
+    const text = input.value.trim();
+
+    if (text === "") {
+        alert("ToDoを入力してください");
+        return;
+    }
+
+    todos.push({
+        text: text,
+        completed: false,
+        dueDate: dateInput.value
+    });
+
+    saveTodos();
+
+    input.value = "";
+    dateInput.value = "";
+
+    renderTodos();
+    renderCalendar();
+}
+
+document.getElementById("addButton").addEventListener("click", addTodo);
+
+document.getElementById("todoInput").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        addTodo();
+    }
+});
+
+document.getElementById("showAllButton").addEventListener("click", () => {
+    selectedDate = null;
+    renderTodos();
+    renderCalendar();
+});
+
+
+/* =========================
+   カレンダー機能
+========================= */
+
+let currentYear = new Date().getFullYear();
+let currentMonth = new Date().getMonth();
+
+const today = new Date();
+
+function formatDate(year, month, day) {
+    const mm = String(month + 1).padStart(2, "0");
+    const dd = String(day).padStart(2, "0");
+
+    return year + "-" + mm + "-" + dd;
+}
+
+function renderCalendar() {
+    const calendar = document.getElementById("calendar");
+    const title = document.getElementById("calendarTitle");
+
+    calendar.innerHTML = "";
+
+    title.textContent =
+        currentYear + "年 " + (currentMonth + 1) + "月";
+
+    const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+
+    weekdays.forEach(day => {
+        const weekday = document.createElement("div");
+        weekday.className = "weekday";
+        weekday.textContent = day;
+        calendar.appendChild(weekday);
+    });
+
+    const firstDay = new Date(
+        currentYear,
+        currentMonth,
+        1
+    ).getDay();
+
+    const lastDate = new Date(
+        currentYear,
+        currentMonth + 1,
+        0
+    ).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "empty-day";
+        calendar.appendChild(empty);
+    }
+
+    for (let day = 1; day <= lastDate; day++) {
+        const dateString = formatDate(
+            currentYear,
+            currentMonth,
+            day
+        );
+
+        const button = document.createElement("button");
+        button.className = "day";
+        button.textContent = day;
+        button.type = "button";
+
+        const isToday =
+            currentYear === today.getFullYear() &&
+            currentMonth === today.getMonth() &&
+            day === today.getDate();
+
+        if (isToday) {
+            button.classList.add("today");
+        }
+
+        if (selectedDate === dateString) {
+            button.classList.add("selected");
+        }
+
+        const hasTodo = todos.some(
+            todo => todo.dueDate === dateString
+        );
+
+        if (hasTodo) {
+            button.classList.add("has-todo");
+        }
+
+        button.addEventListener("click", () => {
+            selectedDate = dateString;
+            renderCalendar();
+            renderTodos();
+        });
+
+        calendar.appendChild(button);
+    }
+}
+
+document.getElementById("prevMonth").addEventListener("click", () => {
+    currentMonth--;
+
+    if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+    }
+
+    renderCalendar();
+});
+
+document.getElementById("nextMonth").addEventListener("click", () => {
+    currentMonth++;
+
+    if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+    }
+
+    renderCalendar();
+});
+
+
+/* =========================
+   BGM機能
+   Web Audio APIで音を生成
+========================= */
+
+let audioContext = null;
+let masterGain = null;
+let bgmTimer = null;
+let isPlaying = false;
+let currentNoteIndex = 0;
+
+const bgmSelect = document.getElementById("bgmSelect");
+const bgmPlayButton = document.getElementById("bgmPlayButton");
+const bgmStopButton = document.getElementById("bgmStopButton");
+const bgmVolume = document.getElementById("bgmVolume");
+const volumeValue = document.getElementById("volumeValue");
+const bgmStatus = document.getElementById("bgmStatus");
+
+const bgmTracks = {
+    piano: {
+        name: "やすらぎピアノ",
+        type: "sine",
+        tempo: 650,
+        notes: [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23]
+    },
+
+    bell: {
+        name: "きらきらベル",
+        type: "sine",
+        tempo: 450,
+        notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46]
+    },
+
+    ambient: {
+        name: "集中アンビエント",
+        type: "triangle",
+        tempo: 1000,
+        notes: [220.00, 261.63, 329.63, 261.63, 196.00, 246.94, 293.66, 246.94]
+    },
+
+    morning: {
+        name: "朝のカフェ",
+        type: "sine",
+        tempo: 550,
+        notes: [392.00, 440.00, 493.88, 440.00, 392.00, 349.23, 392.00, 440.00]
+    },
+
+    dream: {
+        name: "おやすみメロディ",
+        type: "sine",
+        tempo: 850,
+        notes: [293.66, 349.23, 392.00, 349.23, 261.63, 329.63, 349.23, 329.63]
+    },
+
+    sparkle: {
+        name: "ふんわりキラキラ",
+        type: "triangle",
+        tempo: 400,
+        notes: [659.25, 783.99, 880.00, 783.99, 698.46, 880.00, 987.77, 880.00]
+    },
+
+    relax: {
+        name: "リラックスタイム",
+        type: "sine",
+        tempo: 750,
+        notes: [174.61, 220.00, 261.63, 220.00, 196.00, 246.94, 293.66, 246.94]
+    }
+};
+
+function setupAudio() {
+    if (!audioContext) {
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContextClass) {
+            alert("このブラウザでは音声機能を利用できません。");
+            return false;
+        }
+
+        audioContext = new AudioContextClass();
+
+        masterGain = audioContext.createGain();
+        masterGain.gain.value =
+            Number(bgmVolume.value) / 100;
+
+        masterGain.connect(audioContext.destination);
+    }
+
+    return true;
+}
+
+function playNote(frequency, type) {
+    if (!audioContext || !masterGain) {
+        return;
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const noteGain = audioContext.createGain();
+
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+
+    const now = audioContext.currentTime;
+
+    noteGain.gain.setValueAtTime(0.0001, now);
+    noteGain.gain.exponentialRampToValueAtTime(0.12, now + 0.04);
+    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+    oscillator.connect(noteGain);
+    noteGain.connect(masterGain);
+
+    oscillator.start(now);
+    oscillator.stop(now + 0.5);
+}
+
+function playNextNote() {
+    const track = bgmTracks[bgmSelect.value];
+
+    if (!track) {
+        return;
+    }
+
+    const frequency = track.notes[
+        currentNoteIndex % track.notes.length
+    ];
+
+    playNote(frequency, track.type);
+
+    currentNoteIndex++;
+}
+
+async function startBGM() {
+    if (isPlaying) {
+        return;
+    }
+
+    if (!setupAudio()) {
+        return;
+    }
+
+    try {
+        if (audioContext.state === "suspended") {
+            await audioContext.resume();
+        }
+
+        const track = bgmTracks[bgmSelect.value];
+
+        currentNoteIndex = 0;
+        isPlaying = true;
+
+        playNextNote();
+
+        bgmTimer = setInterval(() => {
+            if (isPlaying) {
+                playNextNote();
+            }
+        }, track.tempo);
+
+        bgmPlayButton.textContent = "Ⅱ 一時停止";
+        bgmStatus.textContent = "♪ " + track.name + " を再生中";
+    } catch (error) {
+        isPlaying = false;
+        bgmStatus.textContent = "音声を再生できませんでした";
+    }
+}
+
+function pauseBGM() {
+    if (!isPlaying) {
+        return;
+    }
+
+    isPlaying = false;
+
+    if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+    }
+
+    bgmPlayButton.textContent = "▶ 再生";
+    bgmStatus.textContent = "一時停止中";
+}
+
+function stopBGM() {
+    isPlaying = false;
+
+    if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+    }
+
+    currentNoteIndex = 0;
+
+    bgmPlayButton.textContent = "▶ 再生";
+    bgmStatus.textContent = "BGMを停止しました";
+}
+
+bgmPlayButton.addEventListener("click", () => {
+    if (isPlaying) {
+        pauseBGM();
+    } else {
+        startBGM();
+    }
+});
+
+bgmStopButton.addEventListener("click", stopBGM);
+
+bgmSelect.addEventListener("change", () => {
+    if (isPlaying) {
+        stopBGM();
+        startBGM();
+    } else {
+        const track = bgmTracks[bgmSelect.value];
+        bgmStatus.textContent =
+            track.name + " が選択されました";
+    }
+});
+
+bgmVolume.addEventListener("input", () => {
+    const volume = Number(bgmVolume.value);
+
+    volumeValue.textContent = volume + "%";
+
+    if (masterGain && audioContext) {
+        masterGain.gain.setTargetAtTime(
+            volume / 100,
+            audioContext.currentTime,
+            0.03
+        );
+    }
+});
+
+window.addEventListener("pagehide", () => {
+    if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+    }
+});
+
+
+/* =========================
+   初期表示
+========================= */
+
+renderTodos();
+renderCalendar();
+
+</script>
+
+</body>
+</html>
